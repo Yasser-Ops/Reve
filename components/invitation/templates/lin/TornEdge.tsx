@@ -53,7 +53,8 @@ export function TornEdge({ color, seed }: { color: string; seed: number }) {
       aria-hidden
       className="pointer-events-none absolute inset-x-0 bottom-full z-[15] block translate-y-px h-7 w-full md:h-9"
       preserveAspectRatio="none"
-      style={{ filter: 'drop-shadow(0 -1px 1.5px rgb(0 0 0 / 0.08))' }}
+      /* No drop shadow: the client asked for the seam flat, carried by the
+         fibre rim alone. */
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
     >
       {/* The fibre rim: the same tear lifted a little, in near-white. */}

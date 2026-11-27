@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { HeroVideo } from '@/components/invitation/HeroVideo';
 import { Petals } from '@/components/invitation/motifs/Petals';
-import { SCREEN_HEIGHT, screenShare } from '@/components/invitation/screen';
+import { FULL_SCREEN_HEIGHT, SCREEN_HEIGHT, screenShare } from '@/components/invitation/screen';
 import { CountdownDial } from './CountdownDial';
 import { EveningTimeline } from './EveningTimeline';
 import { linBody, linNames, linScript } from './fonts';
@@ -221,6 +221,38 @@ function Band({
   );
 }
 
+/*
+ * The names' font size: one line that always fits the hero.
+ *
+ * CONTAINER UNITS, NOT VIEWPORT UNITS. The previews render this page at a
+ * fixed width and shrink it with CSS `zoom`, and WebKit does not zoom a `vw`
+ * length: on an iPhone the names stayed full size inside a phone two thirds
+ * as wide and were cropped at both edges. `cqw` is measured off the hero
+ * itself, so it shrinks with everything else.
+ *
+ * The fit is MEASURED in Mrs Saint Delafield at 100px: the ampersand and its
+ * margins take about 2.4em and each letter of the two names about 0.28em
+ * ("Malek & Sara" 4.88em, "Alexandra & Christopher" 7.28em). Dividing the
+ * hero's inner width by that keeps long names on one line instead of
+ * overflowing; short names still cap at the design's 16cqw and 108px.
+ */
+function namesFontSize(first: string, partner: string): string {
+  const ems = 2.4 + 0.28 * (first.length + partner.length);
+  return `min(108px, 16cqw, calc((100cqw - 3rem) / ${ems.toFixed(2)}))`;
+}
+
+/*
+ * THE FIRST SCREEN IS THE FILM ALONE. Nothing of the next band may show in it.
+ *
+ * A band reaches UP over the band before it: its torn edge is drawn above its
+ * top (h-7, h-9 from md, in TornEdge) and its petal spray starts 4rem above
+ * it (`-top-16`, turned up to 10 degrees, in PetalSpray). The hero therefore
+ * runs past one screen by the furthest of those, plus slack for the spray's
+ * tilt, so the whole seam sits below the fold. Change either reach and this
+ * must grow with it.
+ */
+const SEAM_REACH = '4.75rem';
+
 function HeroSection({ content }: { content: LinContent }) {
   const media = content.heroMedia;
 
@@ -230,9 +262,11 @@ function HeroSection({ content }: { content: LinContent }) {
     <section
       className="relative flex flex-col items-center overflow-hidden px-6 pb-20 text-center"
       style={{
-        minHeight: SCREEN_HEIGHT,
+        minHeight: `calc(${FULL_SCREEN_HEIGHT} + ${SEAM_REACH})`,
         paddingTop: screenShare(0.12),
         color: LIN.HERO_INK,
+        /* The names size off this box: see namesFontSize. */
+        containerType: 'inline-size',
       }}
     >
       {media ? (
@@ -258,11 +292,18 @@ function HeroSection({ content }: { content: LinContent }) {
 
         <h1
           className="mt-2 leading-[1.05] text-balance"
-          style={{ fontFamily: 'var(--font-lin-names)', fontSize: 'clamp(56px, 16vw, 108px)' }}
+          style={{
+            fontFamily: 'var(--font-lin-names)',
+            fontSize: namesFontSize(content.coupleFirstName, content.couplePartnerName),
+          }}
         >
           {content.coupleFirstName}
-          {/* The script's ampersand sweeps into both names without room. */}
+          {/* The script's ampersand sweeps into both names without room.
+              <wbr> is the last resort if the measured fit is ever wrong: the
+              line breaks at the ampersand rather than running off the screen. */}
+          <wbr />
           <span style={{ marginInline: '0.4em' }}>&amp;</span>
+          <wbr />
           {content.couplePartnerName}
         </h1>
       </div>

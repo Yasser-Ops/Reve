@@ -23,8 +23,13 @@ const show = (key: (typeof UNITS)[number]['key'], value: number) =>
  *
  * A grid rather than one string: each label has to sit centred under its own
  * number, and the colons get columns of their own so they never push a number
- * off its label. The size follows the viewport so a four-digit day count still
- * fits a phone.
+ * off its label. The size follows the band's width so a four-digit day count
+ * still fits a phone.
+ *
+ * CONTAINER UNITS, NOT VIEWPORT UNITS: the previews shrink the page with CSS
+ * `zoom`, which WebKit does not apply to `vw`, so a `vw` size stayed full
+ * size inside the smaller phone. The outer box is the container because the
+ * grid is `w-fit` and cannot measure itself.
  *
  * Its own file so the client boundary stays here: Lin is otherwise a Server
  * Component, and a ticking dial is the one thing on the page that needs a
@@ -38,6 +43,7 @@ export function CountdownDial({ eventDate }: { eventDate: string }) {
   if (!parts) return null;
 
   return (
+    <div style={{ containerType: 'inline-size' }}>
     <div
       className="mx-auto grid w-fit grid-cols-[auto_auto_auto_auto_auto_auto_auto] items-baseline px-4 pt-8 pb-20 md:pb-28"
       role="timer"
@@ -52,14 +58,14 @@ export function CountdownDial({ eventDate }: { eventDate: string }) {
           {index > 0 ? (
             <span
               aria-hidden
-              className="row-start-1 px-0.5 text-[clamp(40px,12vw,72px)] leading-none font-light"
+              className="row-start-1 px-0.5 text-[clamp(40px,12cqw,72px)] leading-none font-light"
               style={{ gridColumn: index * 2 }}
             >
               :
             </span>
           ) : null}
           <span
-            className="row-start-1 text-center text-[clamp(40px,12vw,72px)] leading-none font-light tabular-nums lining-nums"
+            className="row-start-1 text-center text-[clamp(40px,12cqw,72px)] leading-none font-light tabular-nums lining-nums"
             style={{ gridColumn: index * 2 + 1 }}
           >
             {show(unit.key, parts[unit.key])}
@@ -74,6 +80,7 @@ export function CountdownDial({ eventDate }: { eventDate: string }) {
           </span>
         </Fragment>
       ))}
+    </div>
     </div>
   );
 }
