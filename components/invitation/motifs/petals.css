@@ -42,9 +42,8 @@
      petal lying on the air. The shadow is static, so it is rasterised once. */
   filter: drop-shadow(0 2px 2px rgb(60 50 35 / 0.18));
   will-change: transform, opacity, rotate;
-  /* Negative delays on the component start the loop mid-flight, so petals are
-     already scattered down the screen on first paint rather than all entering
-     from the top together. */
+  /* Delays count from the moment the seal is tapped: see the rule below and
+     the PETALS table, which staggers them so the first screen fills at once. */
   /* Sway is a fixed cycle rather than a fraction of the fall: the fall is now
      measured in minutes, and a proportional sway would be one slow lean over
      the length of the page instead of a drift. */
@@ -53,6 +52,17 @@
     lin-petal-sway 7s ease-in-out var(--lin-petal-delay) infinite alternate,
     lin-petal-tumble var(--lin-petal-flip) ease-in-out var(--lin-petal-delay) infinite
       alternate;
+}
+
+/*
+ * HELD UNTIL THE ENVELOPE OPENS. With no animation a petal sits at its base
+ * opacity of 0, so nothing shows behind the sealed envelope; the moment
+ * `data-falling` lands the animations start, and every delay counts from
+ * then. That is what makes the shower begin with the opening rather than
+ * minutes into a loop the guest never saw start.
+ */
+.lin-petals:not([data-falling]) .lin-petal {
+  animation: none;
 }
 
 /*
@@ -101,14 +111,5 @@
   }
   to {
     rotate: y 70deg;
-  }
-}
-
-/* Continuous background motion is precisely what this preference asks to be
-   spared. The component also drops the layer entirely for a 'reduced' theme;
-   this covers a viewer whose OS asks but whose invitation does not. */
-@media (prefers-reduced-motion: reduce) {
-  .lin-petals {
-    display: none;
   }
 }

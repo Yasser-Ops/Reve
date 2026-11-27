@@ -11,13 +11,14 @@ import { LIVE_TABLE, LiveRefresh } from '@/components/LiveRefresh';
 import { MediaSection } from '@/components/admin/MediaSection';
 import { GuestsSection } from '@/components/admin/GuestsSection';
 import { ReviewPanel } from '@/components/admin/ReviewPanel';
+import { buttonVariants } from '@/components/ui/button';
 import { getTemplateEntry } from '@/components/invitation/registry';
 import { formModel, isRecord, type MediaOptions } from '@/lib/admin/content-form';
 import { updateSlug } from '@/lib/admin/invitation-actions';
 import { getInvitationForEditor } from '@/lib/admin/invitations';
 import { listMedia } from '@/lib/admin/media';
 import { requireAdmin } from '@/lib/auth/guards';
-import { ROUTES, adminRoutes } from '@/lib/routes';
+import { PREVIEW_VIEW, ROUTES, adminRoutes } from '@/lib/routes';
 import { getGuestList } from '@/lib/rsvp/read';
 import { entitlementsSchema } from '@/lib/schemas/invitation';
 import { checklistFor, checklistMessage } from '@/lib/schemas/content/checklist';
@@ -79,7 +80,19 @@ export default async function InvitationEditorPage({
           <Eyebrow>Invitation · {design.name}</Eyebrow>
           <h1 className="mt-2 font-heading text-[34px] leading-tight">/i/{invitation.slug}</h1>
         </div>
-        <CopyChecklist message={checklistMessage(checklist)} />
+        <div className="flex flex-wrap items-center gap-2">
+          {/* The envelope and the phone, as the client and guests see them:
+              the page to test a design on rather than the bare iframe below. */}
+          <a
+            className={buttonVariants({ variant: 'outline' })}
+            href={adminRoutes.preview(invitation.id, PREVIEW_VIEW.PHONE)}
+            rel="noopener"
+            target="_blank"
+          >
+            Open preview
+          </a>
+          <CopyChecklist message={checklistMessage(checklist)} />
+        </div>
       </header>
 
       {invitation.published_at ? null : (

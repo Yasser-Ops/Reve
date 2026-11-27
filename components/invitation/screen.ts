@@ -16,6 +16,18 @@ const SCREEN_HEIGHT_VAR = '--invitation-screen-h';
 /** One screen of the invitation: the container's, or the viewport's. */
 export const SCREEN_HEIGHT = `var(${SCREEN_HEIGHT_VAR}, 100dvh)`;
 
+/**
+ * The tallest one screen ever gets: the container's, or the LARGE viewport.
+ *
+ * For anything that must cover the whole first screen with nothing peeking
+ * in at its foot. `dvh` is the area between the browser's bars, but iOS
+ * Safari draws the page behind its floating toolbar, so a block sized to
+ * `100dvh` leaves a strip under that bar where the next section shows
+ * through. `lvh` is the height with the bars gone, which is never shorter
+ * than what the guest can see.
+ */
+export const FULL_SCREEN_HEIGHT = `var(${SCREEN_HEIGHT_VAR}, 100lvh)`;
+
 /** A share of one screen, e.g. `screenShare(0.52)`. */
 export function screenShare(fraction: number): string {
   return `calc(${SCREEN_HEIGHT} * ${fraction})`;

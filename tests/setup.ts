@@ -64,10 +64,9 @@ class LoadedImage {
 
 vi.stubGlobal('Image', LoadedImage);
 
-// jsdom implements no media queries at all, and `EnvelopeGate` asks for
-// `prefers-reduced-motion` to decide whether to play its rendered opening.
-// Answering "no preference" is the right default: it exercises the full
-// ceremony rather than the reduced-motion shortcut.
+// jsdom implements no media queries at all. Matching nothing is the right
+// default: components that branch on a query (the portal's wide-viewport
+// preview) render their narrow, phone-sized variant.
 vi.stubGlobal('matchMedia', (query: string) => ({
   matches: false,
   media: query,

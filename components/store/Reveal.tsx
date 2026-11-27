@@ -27,12 +27,7 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
     const node = ref.current;
     if (!node) return;
 
-    if (
-      typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
+    if (typeof IntersectionObserver === 'undefined') return;
 
     // Anything already on screen at mount stays put: animating content the
     // reader is already looking at reads as a glitch, not as polish.

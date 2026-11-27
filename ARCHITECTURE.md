@@ -49,11 +49,14 @@ app/
     (gated)/clients/new         client + first order
     (gated)/clients/[id]        header (wa.me), <details> edit, OrderCard per
                                 order, <details> add order, DeleteClientDialog
-    (gated)/invitations/[id]    link, ContentEditor (form | JSON + preview),
+    (gated)/invitations/[id]    link, "Open preview" (new tab, ?view=phone),
+                                ContentEditor (form | JSON + preview),
                                 MediaSection, ReviewPanel
     (gated)/settings            Password card -> changePassword
                                 Inner pages open with Breadcrumbs.
-    preview/[id]/page.tsx       BARE draft render (iframe target), no surface
+    preview/[id]/page.tsx       no surface. No ?view: BARE draft (iframe
+                                target). ?view=phone|full: PreviewViews (phone +
+                                real envelope, or full screen) + LiveRefresh
 
 proxy.ts                        Next 16 name for middleware. Matcher = private
                                 routes only; updateSession, redirects no one.
@@ -93,14 +96,18 @@ components/
     HeroVideo.tsx               [CLIENT] hero video; src only once released
     envelope-context.ts         released = seal tapped (true without a gate)
     envelope.css                Stage, card and seal; the paper is a render
-    motifs/                     SHARED VISUALS ONLY. Petals.
+    motifs/                     SHARED VISUALS ONLY. Petals [CLIENT]: held
+                                until released, then fall from the top
     templates/<slug>/           index.tsx + schema.ts (its own content schema)
     templates/lin/              palette.ts (LIN tokens, from the approved Canva
                                 mock), fonts (Hurricane, Mrs Saint Delafield,
-                                Cormorant), TornEdge (seeded SVG tear per band),
-                                PetalSpray (static, own sprites), EveningTimeline
-                                (server, diamond ornaments), CountdownDial
-                                [CLIENT], RsvpReveal [CLIENT, RSVP pill -> RsvpForm]
+                                Cormorant), TornEdge (seeded SVG tear per band,
+                                flat: no shadow), PetalSpray (static, own
+                                sprites), EveningTimeline (server, diamond
+                                ornaments), CountdownDial [CLIENT, cqw-sized],
+                                RsvpReveal [CLIENT, RSVP pill -> RsvpForm].
+                                Hero: names in cqw (namesFontSize fit), height
+                                FULL_SCREEN_HEIGHT + SEAM_REACH
 
   admin/                        Private surface. AppSurface (data-surface),
                                 ActionForm [CLIENT, the shared form island;
@@ -227,6 +234,8 @@ WhatsApp link  ->  GET /i/[slug]
       -> ring; no WebGL or fetch error -> onFailed -> FrameSequence (frames)
     seal disabled, ring filling, hint "One moment" until onReady
     HeroVideo inside the card waits for the tap (EnvelopeReleasedContext)
+    Petals wait for it too: no animation until released, then every delay
+      counts from the tap, so the shower fills the first screen as it opens
     tap seal
       0 .. openingDurationMs(frames)   the RENDERED opening plays
                                        (flap, paper, wax, exit: all in Blender)
@@ -240,8 +249,8 @@ WhatsApp link  ->  GET /i/[slug]
       veil and no white beat; both existed only to carry a background across
       that moment.
 
-      reduced motion: the sequence never plays. Frame 1 holds, and the
-      invitation arrives after 400ms. A render cannot be partially stilled.
+      prefers-reduced-motion is IGNORED app-wide (owner decision): the
+      opening always plays, scroll reveals always run.
     The envelope replays on every visit. A returning guest is usually
     showing it to someone; Skip is always one tap away.
 ```
@@ -284,6 +293,9 @@ client page -> OrderCard -> OrderLive [CLIENT]: primary = nextMove(tier,
                                -> issues by path (shown on the field), or
                                content stored PARSED
   iframe /admin/preview/[id]   reloads after each save (bare, no surface)
+  "Open preview" -> /admin/preview/[id]?view=phone in a new tab: the phone
+                   with the design's envelope, Phone/Full screen switcher,
+                   re-renders on save (LiveRefresh on invitations)
   MediaUploader -> uploadMedia per file -> createUploadUrl (signed) ->
                    uploadToSignedUrl -> invitation-media/<id>/<kind>/<name>
   HeroMediaField  pick/drop -> type + size check (MEDIA_MAX_BYTES refuses,
@@ -569,8 +581,9 @@ contract inherits the animation unchanged.
   shows real progress), the frame fallback decodes every frame. A sequence that
   fetches as it plays stutters in the one moment of the product a guest
   remembers.
-- **Reduced motion holds frame 1** and cuts to the invitation. A render is
-  indivisible: unlike CSS transforms there is no way to still part of it.
+- **Reduced motion is not honoured.** The opening always plays, whatever the
+  OS says. A machine with animations switched off (Windows "Animation
+  effects") would otherwise cut straight past the product.
 - **`frames.width/height` size the demo screen.** Frames fill their box with
   `object-fit: cover`, so a box of a different shape crops the envelope's flap
   point and foot off.
@@ -801,12 +814,19 @@ No dark mode. An invitation is a fixed artifact, like printed stationery.
   `var(--invitation-screen-h, 100dvh)`), never `dvh`/`vh`: inside a scaled
   preview `dvh` is the browser window. Every scaled container sets the var with
   `screenFor(RENDER_WIDTH, aspect)` (phone: `PHONE_SCREEN_RATIO`; thumbnails
-  and frames: `THUMBNAIL_ASPECT`, 9/16).
+  and frames: `THUMBNAIL_ASPECT`, 9/16). A block that must cover the WHOLE
+  first screen uses `FULL_SCREEN_HEIGHT` (`100lvh` fallback): iOS Safari draws
+  the page behind its floating toolbar, so `dvh` leaves a strip there.
+- **Template type is sized in `cqw`, never `vw`.** Previews shrink the page
+  with CSS `zoom`, and WebKit does not zoom `vw`: the type stays full size in
+  a smaller phone and crops. Make the sizing box `container-type: inline-size`
+  (Lin's hero, the countdown's wrapper) and size against it.
 - **Open pages update themselves.** `components/LiveRefresh.tsx` subscribes to
-  Realtime on `invitation_reviews` and `orders` (0011 publishes them; RLS
-  scopes each viewer) and calls `router.refresh()`, debounced, plus on tab
-  focus. Mounted on the admin clients list, client page and invitation editor,
-  and the portal dashboard and preview.
+  Realtime on `invitation_reviews`, `orders` (0011), `rsvps` (0012) and
+  `invitations` (0017); RLS scopes each viewer. It calls `router.refresh()`,
+  debounced, plus on tab focus. Mounted on the admin clients list, client
+  page, invitation editor and framed draft preview, and the portal dashboard
+  and preview.
 - **Only the live page sends replies.** Templates take an optional
   `rsvpSlug`; only `app/i/[slug]` passes it. Every preview (store demo,
   thumbnails, admin and client previews) shows "This is a preview" and never
