@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { trackSeal } from '@/lib/analytics';
 import { getEnvelope, openingDurationMs } from '@/lib/envelopes';
 import { EnvelopeReleasedContext } from './envelope-context';
@@ -43,18 +37,6 @@ type GateState = 'sealed' | 'opening' | 'open';
  * the gate changes not one pixel.
  */
 const CARD_SETTLE_MS = 900;
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function getReducedMotion() {
-  return window.matchMedia(REDUCED_MOTION).matches;
-}
 
 /**
  * Wraps an invitation with its opening ceremony.
@@ -99,20 +81,9 @@ export function EnvelopeGate({
     setUseFrames(true);
   }, []);
 
-  /*
-   * A rendered opening cannot be partially stilled the way the old CSS
-   * transforms could — it plays or it does not — so a guest who asked for
-   * reduced motion gets frame 1 held and an immediate cut to the invitation.
-   */
-  const reducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    getReducedMotion,
-    /* The server cannot know the preference, so it renders the full ceremony
-       and the client corrects on hydration. It only ever gates an animation,
-       never what is on the page. */
-    () => false,
-  );
-
+  /* The OS reduced-motion preference is deliberately NOT honoured: the opening
+     is the product, and a machine with animations switched off would otherwise
+     cut straight past it. */
   useEffect(() => {
     if (state !== 'opening') return;
 
@@ -121,10 +92,10 @@ export function EnvelopeGate({
        size once the paper has left the frame. */
     const id = window.setTimeout(
       () => setState('open'),
-      reducedMotion ? 400 : openingDurationMs(spec.frames) + CARD_SETTLE_MS,
+      openingDurationMs(spec.frames) + CARD_SETTLE_MS,
     );
     return () => window.clearTimeout(id);
-  }, [state, spec, reducedMotion]);
+  }, [state, spec]);
 
   /* The invitation is inert while it is still inside the envelope: it must not
      scroll away under the ceremony. A contained demo skips this — the page
@@ -193,7 +164,7 @@ export function EnvelopeGate({
             onFailed={handleVideoFailed}
             onProgress={setProgress}
             onReady={handleReady}
-            playing={state === 'opening' && !reducedMotion}
+            playing={state === 'opening'}
             src={spec.video}
           />
         ) : (
@@ -201,7 +172,7 @@ export function EnvelopeGate({
             frames={spec.frames}
             onProgress={setProgress}
             onReady={handleReady}
-            playing={state === 'opening' && !reducedMotion}
+            playing={state === 'opening'}
           />
         )}
 

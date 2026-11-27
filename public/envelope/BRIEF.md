@@ -84,8 +84,8 @@ product a guest actually remembers.
 This is what makes frame count a real cost rather than a free parameter. Every
 frame is downloaded before anything can happen.
 
-## Reduced motion holds frame 1
+## Reduced motion is ignored
 
-`prefers-reduced-motion` never plays the sequence: it holds the sealed frame and
-cuts to the invitation. A render is indivisible — unlike the old CSS transforms,
-there is no way to still part of it — so the choice is play or don't.
+`prefers-reduced-motion` is deliberately not honoured anywhere in the app. The
+opening always plays: a machine with OS animations switched off would otherwise
+cut straight past the product's signature moment.

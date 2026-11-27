@@ -217,14 +217,6 @@ html:has([data-bare-preview])::-webkit-scrollbar {
   transform: scaleX(1);
 }
 
-/* The line is the affordance, so a reader who has asked for less motion still
-   gets it — it simply arrives rather than travels. */
-@media (prefers-reduced-motion: reduce) {
-  .reve-underline::after {
-    transition: none;
-  }
-}
-
 /* Numerals that change in place: tabular so digits never shift the layout. */
 .reve-numeral {
   font-family: var(--font-sans);
@@ -256,29 +248,6 @@ html {
 .reve-reveal-hidden {
   opacity: 0;
   transform: translateY(18px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .reve-reveal,
-  .reve-reveal-hidden {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /*
