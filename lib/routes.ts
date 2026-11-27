@@ -23,8 +23,13 @@ export const adminRoutes = {
   client: (id: string) => `/admin/clients/${id}`,
   invitation: (id: string) => `/admin/invitations/${id}`,
   guestsExport: (id: string) => `/admin/invitations/${id}/export`,
-  /** The bare draft render, outside the admin surface's styles. */
-  preview: (id: string) => `/admin/preview/${id}`,
+  /**
+   * The draft render, outside the admin surface's styles. Bare by default,
+   * which is what the editor's iframe wants; with a `view` it is framed like
+   * the client's preview, in the phone with the envelope or full screen.
+   */
+  preview: (id: string, view?: PreviewView) =>
+    view ? `/admin/preview/${id}?${VIEW_PARAM}=${view}` : `/admin/preview/${id}`,
 } as const;
 
 /** Public pages addressed by slug. */
